@@ -17,8 +17,9 @@ dependencies = [
     "greenlet>=3.0.3",
     "aiosqlite>=0.20.0",
     "pydantic-settings>=2.13.1",
-    "pydantic>=2.12.5",
+    "pydantic[email]>=2.12.5",
     "alembic>=1.18.4",
+    "passlib[bcrypt]>=1.7.4",
 ]
 
 [dependency-groups]
@@ -31,6 +32,4 @@ pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "--cov=src --cov-report=term-missing --cov-report=html"
 asyncio_mode = "auto"
-markers = [
-    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-]
+

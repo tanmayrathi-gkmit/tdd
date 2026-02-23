@@ -1,14 +1,15 @@
 import pytest
 
 from src.models import Note
-from tests.conftest import test_db, client
+from tests.conftest import test_db, client, test_user
 
 
 @pytest.fixture
-def sample_note():
+def sample_note(test_user):
     return {
         "title": "My First Note",
         "content": "This is the content of my first note.",
+        "user_id": test_user.id,
     }
 
 
@@ -30,8 +31,12 @@ async def test_create_note(client, sample_note, test_db):
 @pytest.mark.asyncio
 async def test_get_all_notes(client, sample_note, test_db):
     """Test GET /notes/"""
-    note1 = Note(title=sample_note["title"], content=sample_note["content"])
-    note2 = Note(title="Second note", content="...")
+    note1 = Note(
+        title=sample_note["title"],
+        content=sample_note["content"],
+        user_id=sample_note["user_id"],
+    )
+    note2 = Note(title="Second note", content="...", user_id=sample_note["user_id"])
     test_db.add_all([note1, note2])
     await test_db.flush()
 
@@ -46,7 +51,11 @@ async def test_get_all_notes(client, sample_note, test_db):
 @pytest.mark.asyncio
 async def test_get_note_by_id(client, sample_note, test_db):
     """Test GET /notes/{note_id}"""
-    note = Note(title=sample_note["title"], content=sample_note["content"])
+    note = Note(
+        title=sample_note["title"],
+        content=sample_note["content"],
+        user_id=sample_note["user_id"],
+    )
     test_db.add(note)
     await test_db.flush()
     await test_db.refresh(note)
@@ -63,7 +72,11 @@ async def test_get_note_by_id(client, sample_note, test_db):
 @pytest.mark.asyncio
 async def test_update_note(client, sample_note, test_db):
     """Test PUT /notes/{note_id}"""
-    note = Note(title=sample_note["title"], content=sample_note["content"])
+    note = Note(
+        title=sample_note["title"],
+        content=sample_note["content"],
+        user_id=sample_note["user_id"],
+    )
     test_db.add(note)
     await test_db.flush()
     await test_db.refresh(note)
@@ -84,7 +97,11 @@ async def test_update_note(client, sample_note, test_db):
 @pytest.mark.asyncio
 async def test_delete_note(client, sample_note, test_db):
     """Test DELETE /notes/{note_id}"""
-    note = Note(title=sample_note["title"], content=sample_note["content"])
+    note = Note(
+        title=sample_note["title"],
+        content=sample_note["content"],
+        user_id=sample_note["user_id"],
+    )
     test_db.add(note)
     await test_db.flush()
     await test_db.refresh(note)

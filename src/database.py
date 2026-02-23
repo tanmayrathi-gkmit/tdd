@@ -4,7 +4,7 @@ from src.settings import settings
 
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=True,  # Logs all SQL queries
+    echo=False,
 )
 
 AsyncSessionLocal = sessionmaker(

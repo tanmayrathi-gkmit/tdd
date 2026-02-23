@@ -6,6 +6,8 @@ from sqlalchemy.orm import sessionmaker
 
 from src.database import Base, get_db
 from src.main import app
+from src.utils import hash_password
+from src.models import User
 
 SQLALCHEMY_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
@@ -43,3 +45,13 @@ async def client(test_db):
         yield ac
 
     app.dependency_overrides.clear()
+
+
+@pytest_asyncio.fixture
+async def test_user(test_db):
+    hashed_password = hash_password("test")
+    user = User(username="test", email="test@test.com", hashed_password=hashed_password)
+    test_db.add(user)
+    await test_db.commit()
+    await test_db.refresh(user)
+    return user
