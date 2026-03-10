@@ -48,6 +48,11 @@ async def client(test_db):
 
 
 @pytest_asyncio.fixture
+def sample_user():
+    return {"username": "test1", "email": "test1@test.com", "password": "test"}
+
+
+@pytest_asyncio.fixture
 async def test_user(test_db):
     hashed_password = hash_password("test")
     user = User(username="test", email="test@test.com", hashed_password=hashed_password)

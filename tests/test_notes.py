@@ -1,10 +1,10 @@
-import pytest
+import pytest_asyncio
 
 from src.models import Note
 from tests.conftest import test_db, client, test_user
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 def sample_note(test_user):
     return {
         "title": "My First Note",
@@ -13,7 +13,6 @@ def sample_note(test_user):
     }
 
 
-@pytest.mark.asyncio
 async def test_create_note(client, sample_note, test_db):
     """Test POST /notes/"""
     response = await client.post("/notes/", json=sample_note)
@@ -28,7 +27,6 @@ async def test_create_note(client, sample_note, test_db):
     assert db_note.title == sample_note["title"]
 
 
-@pytest.mark.asyncio
 async def test_get_all_notes(client, sample_note, test_db):
     """Test GET /notes/"""
     note1 = Note(
@@ -48,7 +46,6 @@ async def test_get_all_notes(client, sample_note, test_db):
     assert len(data) == 2
 
 
-@pytest.mark.asyncio
 async def test_get_note_by_id(client, sample_note, test_db):
     """Test GET /notes/{note_id}"""
     note = Note(
@@ -69,7 +66,6 @@ async def test_get_note_by_id(client, sample_note, test_db):
     assert not_found_resp.status_code == 404
 
 
-@pytest.mark.asyncio
 async def test_update_note(client, sample_note, test_db):
     """Test PUT /notes/{note_id}"""
     note = Note(
@@ -94,7 +90,6 @@ async def test_update_note(client, sample_note, test_db):
     assert not_found_resp.status_code == 404
 
 
-@pytest.mark.asyncio
 async def test_delete_note(client, sample_note, test_db):
     """Test DELETE /notes/{note_id}"""
     note = Note(

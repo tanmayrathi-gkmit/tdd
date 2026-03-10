@@ -12,10 +12,23 @@ from .schemas import (
     UserUpdate,
     UserResponse,
 )
-from .utils import hash_password
+from .utils import hash_password, send_verification_mail
 
+auth_router = APIRouter(tags=["Auth"])
 user_router = APIRouter(tags=["Users"])
 note_router = APIRouter(tags=["Notes"])
+
+
+@auth_router.post("/register")
+async def user_registration(user: UserCreate, db: AsyncSession = Depends(get_db)):
+    hashed_pwd = hash_password(user.password)
+    db_user = User(username=user.username, email=user.email, hashed_password=hashed_pwd)
+    db.add(db_user)
+    await db.commit()
+    await db.refresh(db_user)
+    await send_verification_mail(db_user.email)
+    return {"message": "User registered, please verify your account, email sent"}
+
 
 # --- User Endpoints ---
 
@@ -27,7 +40,12 @@ note_router = APIRouter(tags=["Notes"])
 )
 async def create_user(user: UserCreate, db: AsyncSession = Depends(get_db)):
     hashed_pwd = hash_password(user.password)
-    db_user = User(username=user.username, email=user.email, hashed_password=hashed_pwd)
+    db_user = User(
+        username=user.username,
+        email=user.email,
+        hashed_password=hashed_pwd,
+        is_verified=True,
+    )
     db.add(db_user)
     await db.commit()
     await db.refresh(db_user)

@@ -13,3 +13,7 @@ def hash_password(password: str) -> str:
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     sha256 = hashlib.sha256(plain_password.encode("utf-8")).digest()
     return bcrypt.checkpw(sha256, hashed_password.encode("utf-8"))
+
+
+async def send_verification_mail(email: str) -> None:
+    return None
